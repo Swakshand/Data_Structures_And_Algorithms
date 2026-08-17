@@ -1,0 +1,13 @@
+{
+    "files.associations": {
+        "vector": "cpp",
+        "iostream": "cpp",
+        "deque": "cpp",
+        "array": "cpp",
+        "ostream": "cpp",
+        "string": "cpp",
+        "new": "cpp",
+        "cmath": "cpp",
+        "*.tcc": "cpp"
+    }
+}

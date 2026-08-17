@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cattle Diet Planner</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('https://t4.ftcdn.net/jpg/03/44/51/15/360_F_344511538_wK1Mkf76TtkkKT12JVZAdfXNQrdSs9yf.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+        h1 {
+            color: #ffc107;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        input[type="submit"]:hover {
+            background-color: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #333;
+            border-radius: 4px;
+        }
+        .result h2 {
+            margin-top: 0;
+        }
+        .result p,
+        .result ul {
+            margin: 5px 0;
+        }
+        footer {
+            text-align: center;
+            padding: 10px 0;
+            background-color: #000;
+            color: #fff;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cattle Diet Planner</h1>
+        <form id="cattleForm">
+            <label for="temperature">Current Temperature (°C):</label>
+            <input type="number" id="temperature" name="temperature" step="0.1" required>
+
+            <label for="milk_yield">Cow's Milk Yield (liters/day):</label>
+            <input type="number" id="milk_yield" name="milk_yield" step="0.1" required>
+
+            <label for="age">Cow's Age (years):</label>
+            <input type="number" id="age" name="age" step="0.1" required>
+
+            <label for="breed">Breed of Cow:</label>
+            <select id="breed" name="breed" required>
+                <option value="jersey">Jersey</option>
+                <option value="sahiwal">Sahiwal</option>
+                <option value="sindhi">Sindhi</option>
+                <!-- Add more breeds as needed -->
+            </select>
+
+            <input type="submit" value="Calculate">
+        </form>
+
+        <div id="result" class="result" style="display: none;">
+            <h2>Diet Plan</h2>
+            <ul id="dietPlan"></ul>
+            <h3>Daily Nutritional Requirement</h3>
+            <ul id="nutritionalRequirements"></ul>
+            <h3>Daily Water Requirement</h3>
+            <p id="waterRequirement"></p>
+        </div>
+    </div>
+
+    <footer>
+        © 2024 Cattle Diet Planner
+    </footer>
+
+    <script>
+        document.getElementById('cattleForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const milkYield = parseFloat(document.getElementById('milk_yield').value);
+            const age = parseFloat(document.getElementById('age').value);
+            const breed = document.getElementById('breed').value;
+
+            const diet = calculateDiet(milkYield, age, breed);
+            const waterRequirement = calculateWaterRequirement(temperature, milkYield);
+            const nutritionalRequirements = calculateNutritionalRequirements(milkYield, age, breed);
+
+            const dietPlanList = document.getElementById('dietPlan');
+            dietPlanList.innerHTML = '';
+            for (const [key, value] of Object.entries(diet)) {
+                const li = document.createElement('li');
+                li.innerText = `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value.toFixed(2)} kg/day`;
+                dietPlanList.appendChild(li);
+            }
+
+            const nutritionalRequirementsList = document.getElementById('nutritionalRequirements');
+            nutritionalRequirementsList.innerHTML = '';
+            for (const [key, value] of Object.entries(nutritionalRequirements)) {
+                const li = document.createElement('li');
+                li.innerText = `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value.toFixed(2)} g/day`;
+                nutritionalRequirementsList.appendChild(li);
+            }
+
+            document.getElementById('waterRequirement').innerText = `${waterRequirement.toFixed(2)} liters/day`;
+
+            document.getElementById('result').style.display = 'block';
+        });
+
+        function calculateDiet(milkYield, age, breed) {
+            const feedValues = {
+                grass: { carbohydrates: 0.5, proteins: 0.1, fats: 0.02, calories: 200 },
+                hay: { carbohydrates: 0.6, proteins: 0.12, fats: 0.02, calories: 300 },
+                straw: { carbohydrates: 0.4, proteins: 0.03, fats: 0.01, calories: 150 },
+                potatoes: { carbohydrates: 0.2, proteins: 0.02, fats: 0.01, calories: 100 },
+                vegetables: { carbohydrates: 0.4, proteins: 0.03, fats: 0.02, calories: 200 },
+                cabbage: { carbohydrates: 0.6, proteins: 0.03, fats: 0.02, calories: 200 },
+                carrots: { carbohydrates: 0.1, proteins: 0.01, fats: 0.01, calories: 50 },
+                crop_residues: { carbohydrates: 0.3, proteins: 0.04, fats: 0.01, calories: 150 },
+                waste_leaves: { carbohydrates: 0.2, proteins: 0.03, fats: 0.01, calories: 100 }
+            };
+
+            const breedDietFactors = {
+                jersey: {
+                    grass: 0.3,
+                    hay: 0.3,
+                    straw: 0.1,
+                    potatoes: 0.1,
+                    vegetables: 0.1,
+                    cabbage: 0.05,
+                    carrots: 0.05
+                },
+                sahiwal: {
+                    grass: 0.35,
+                    hay: 0.25,
+                    straw: 0.15,
+                    potatoes: 0.1,
+                    vegetables: 0.1,
+                    cabbage: 0.05
+                },
+                sindhi: {
+                    grass: 0.4,
+                    hay: 0.3,
+                    straw: 0.1,
+                    potatoes: 0.1,
+                    vegetables: 0.05,
+                    carrots: 0.05
+                }
+            };
+
+            const dietFactors = breedDietFactors[breed] || breedDietFactors.jersey;
+
+            const totalFeedIntake = milkYield * 10;
+
+            let diet = {};
+            for (const [feed, ratio] of Object.entries(dietFactors)) {
+                diet[feed] = totalFeedIntake * ratio;
+            }
+
+            return diet;
+        }
+
+        function calculateWaterRequirement(temperature, milkYield) {
+            const baseWaterIntake = 50; // Base water requirement in liters
+            const tempFactor = (temperature - 20) * 0.5; // Increase in water intake per degree above 20°C
+            const milkFactor = milkYield * 4; // Water required per liter of milk produced
+
+            return baseWaterIntake + tempFactor + milkFactor;
+        }
+
+        function calculateNutritionalRequirements(milkYield, age, breed) {
+            const carbPerLitreMilk = 50; // Carbohydrates needed per liter of milk produced in grams
+            const fiberPerLitreMilk = 30; // Fiber needed per liter of milk produced in grams
+            const proteinPerLitreMilk = 40; // Protein needed per liter of milk produced in grams
+            const fatPerLitreMilk = 35; // Fat needed per liter of milk produced in grams
+            const mineralsPerLitreMilk = 10; // Minerals needed per liter of milk produced in grams
+            const vitaminsPerLitreMilk = 5; // Vitamins needed per liter of milk produced in grams
+
+            const totalCarb = milkYield * carbPerLitreMilk;
+            const totalFiber = milkYield * fiberPerLitreMilk;
+            const totalProtein = milkYield * proteinPerLitreMilk;
+            const totalFat = milkYield * fatPerLitreMilk;
+            const totalMinerals = milkYield * mineralsPerLitreMilk;
+            const totalVitamins = milkYield * vitaminsPerLitreMilk;
+
+            return {
+                carbohydrates: totalCarb,
+                fiber: totalFiber,
+                protein: totalProtein,
+                fats: totalFat,
+                minerals: totalMinerals,
+                vitamins: totalVitamins
+            };
+        }
+    </script>
+</body>
+</html>
