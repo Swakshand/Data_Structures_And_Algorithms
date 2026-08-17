@@ -1,9 +1,0 @@
-{
-    "files.associations": {
-        "*.embeddedhtml": "html",
-        "bitset": "cpp",
-        "algorithm": "cpp",
-        "format": "cpp",
-        "ostream": "cpp"
-    }
-}

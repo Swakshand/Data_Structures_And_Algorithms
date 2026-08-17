@@ -1,9 +1,0 @@
-{
-    "files.associations": {
-        "*.embeddedhtml": "html",
-        "iostream": "cpp",
-        "cstdio": "cpp",
-        "limits": "cpp",
-        "random": "cpp"
-    }
-}

@@ -1,0 +1,22 @@
+# IDE / local tooling
+.vscode/
+.cph/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / binaries
+*.o
+*.out
+*.exe
+a.out
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
