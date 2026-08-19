@@ -31,34 +31,4 @@ A personal collection of **Data Structures and Algorithms** practice solutions, 
 
 ## Structure
 
-```
-Data_Structures_And_Algorithms/
-├── Graph/
-│   └── Striver/
-├── DP/
-├── Binary Tree/
-├── ...
-└── README.md
-```
-
 Each folder contains topic-wise `.cpp` source files. File names usually reflect the problem or concept (sometimes with a lecture/video index).
-
-## Language & tooling
-
-- **Primary language:** C++
-- Compile a file locally, for example:
-
-```bash
-g++ -std=c++17 -O2 "path/to/file.cpp" -o solution
-./solution
-```
-
-## Notes
-
-- This is a **learning / practice** repository, not a polished library API.
-- Solutions may include comments from practice sessions; naming is practical rather than strictly uniform.
-- Local IDE artifacts (`.vscode`, `.cph`) and compiled binaries (`.exe`) are gitignored.
-
-## Author
-
-**Swakshand Prasad** — [GitHub](https://github.com/Swakshand)
